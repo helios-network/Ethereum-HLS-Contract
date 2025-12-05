@@ -27,16 +27,6 @@ don't forget to change the network in the script hardhat.config.js to the networ
 
 `npx hardhat run --network bsc scripts/deploy.js`
 
-## Build wrappers for hyperion
-
-`make gen`
-
-## Export wrappers to hyperion folder
-
-Required ../hyperion repository
-
-`make exportwrappers`
-
 ## verify contract
 
 ```shell
