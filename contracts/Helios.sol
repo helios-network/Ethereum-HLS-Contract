@@ -2,9 +2,39 @@
 
 pragma solidity ^0.8.0;
 
+import "./@openzeppelin/contracts/ERC20Blocklist.sol";
+import "./@openzeppelin/contracts/Ownable.sol";
 import "./@openzeppelin/contracts/ERC20.sol";
 
-contract Helios is ERC20 {
+/**
+ * @title Helios HLS
+ *
+ * @notice
+ * Helios is an ERC20 token whose entire maximum supply (5,000,000,000 HLS) is
+ * minted at deployment time and immediately distributed on-chain to its
+ * designated allocation wallets (team, advisors, foundation, community,
+ * liquidity, etc.). The allocation percentages, recipient addresses, and
+ * initial balances are fully transparent and verifiable directly on-chain.
+ *
+ * In addition, 1,450,000,000 HLS are immediately burned on Ethereum mainnet,
+ * since these tokens are intended to be generated natively on the Helios mainnet.
+ * This ensures that the effective circulating supply on Ethereum reflects the
+ * intended tokenomics while reserving the node rewards issuance for the Helios
+ * network itself.
+ *
+ * The contract also integrates a blocklist mechanism that can prevent specific
+ * addresses from transferring or receiving tokens, as well as from creating
+ * approvals. This mechanism is administered by the contract owner
+ * (expected to be a DAO, a regulated entity, or a properly configured
+ * multisig) and is intended to enable regulatory compliance in line with
+ * current European frameworks such as MiCA, including measures against illicit
+ * activities, sanctioned addresses, or fraudulent behavior.
+ *
+ * The Helios token is therefore designed to support transparent initial
+ * distribution while providing compliance-oriented controls when required,
+ * without altering the publicly verifiable tokenomics.
+ */
+contract Helios is ERC20Blocklist, Ownable {
 
     constructor() ERC20("Helios", "HLS") {
         // 18 decimals (hardcoded)
@@ -38,5 +68,21 @@ contract Helios is ERC20 {
         _transfer(address(this), 0x000000000000000000000000000000000000dEaD, 450000000 ether); // Node Rewards Phase 2
         _transfer(address(this), 0x000000000000000000000000000000000000dEaD, 375000000 ether); // Node Rewards Phase 3
         _transfer(address(this), 0x3F83181F3B5B46186307Ed1b45639b429B30a271, 250000000 ether); // Liquidity
+    }
+
+    /**
+     * @dev Block a user from receiving and transferring tokens.
+     * @param user The address of the user to block.
+     */
+    function blockUser(address user) external onlyOwner {
+        _blockUser(user);
+    }
+
+    /**
+     * @dev Unblock a user from receiving and transferring tokens.
+     * @param user The address of the user to unblock.
+     */
+    function unblockUser(address user) external onlyOwner {
+        _unblockUser(user);
     }
 }
